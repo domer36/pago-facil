@@ -22,19 +22,22 @@ export class PostgresQuoteRepository
     prospectId: string,
     input: Record<string, unknown>,
     result: QuoteResponse,
+    ownerId: string,
+    includeAllProspects: boolean,
   ): Promise<SavedQuote | null> {
     const savedQuote = await this.pool.query<SavedQuoteRow>(
       `WITH active_prospect AS MATERIALIZED (
          SELECT id
          FROM prospects
          WHERE id = $1 AND active = TRUE
+           AND ($5::boolean OR owner_id = $4)
          FOR UPDATE
        )
-       INSERT INTO quotes (prospect_id, input_payload, result_payload)
-       SELECT id, $2::jsonb, $3::jsonb
+       INSERT INTO quotes (prospect_id, owner_id, input_payload, result_payload)
+       SELECT id, $4, $2::jsonb, $3::jsonb
        FROM active_prospect
        RETURNING id, prospect_id, input_payload, result_payload, created_at`,
-      [prospectId, input, result],
+      [prospectId, input, result, ownerId, includeAllProspects],
     );
     const row = savedQuote.rows[0];
     if (!row) {

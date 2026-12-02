@@ -4,7 +4,9 @@ import {
   Get,
   InternalServerErrorException,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '../../authentication/auth.guard.js';
 import type { DashboardMetrics } from '../domain/dashboard.js';
 import {
   DashboardDateValidationError,
@@ -12,6 +14,7 @@ import {
 } from '../application/dashboard.service.js';
 
 @Controller('dashboard')
+@UseGuards(AuthGuard)
 export class DashboardController {
   constructor(private readonly service: DashboardService) {}
 

@@ -32,9 +32,20 @@ describe('SaveQuoteService', () => {
     };
     const service = new SaveQuoteService(repository);
 
-    const savedQuote = await service.save({ prospectId, input, result });
+    const ownerId = '00000000-0000-4000-8000-000000000001';
+    const savedQuote = await service.save(
+      { prospectId, input, result },
+      ownerId,
+      false,
+    );
 
-    expect(save).toHaveBeenCalledWith(prospectId, input, result);
+    expect(save).toHaveBeenCalledWith(
+      prospectId,
+      input,
+      result,
+      ownerId,
+      false,
+    );
     expect(savedQuote.input).toBe(input);
     expect(savedQuote.result).toBe(result);
     expect(savedQuote.result.totalPaid).toBe(result.totalPaid);
@@ -48,7 +59,11 @@ describe('SaveQuoteService', () => {
     const service = new SaveQuoteService(repository);
 
     await expect(
-      service.save({ prospectId, input, result: calculateQuote(input) }),
+      service.save(
+        { prospectId, input, result: calculateQuote(input) },
+        '00000000-0000-4000-8000-000000000001',
+        false,
+      ),
     ).rejects.toBeInstanceOf(ProspectNotFoundError);
   });
 
@@ -60,11 +75,15 @@ describe('SaveQuoteService', () => {
     const service = new SaveQuoteService(repository);
 
     await expect(
-      service.save({
-        prospectId,
-        input: { ...input, termMonths: 10 },
-        result: calculateQuote(input),
-      }),
+      service.save(
+        {
+          prospectId,
+          input: { ...input, termMonths: 10 },
+          result: calculateQuote(input),
+        },
+        '00000000-0000-4000-8000-000000000001',
+        false,
+      ),
     ).rejects.toThrow('El plazo debe ser 6, 12, 18, 24, 36 o 48 meses.');
     expect(save).not.toHaveBeenCalled();
   });

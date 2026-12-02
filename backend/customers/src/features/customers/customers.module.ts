@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { Pool } from 'pg';
+import { AuthenticationModule } from '../authentication/authentication.module.js';
 import { ProspectService } from './application/prospect.service.js';
 import { PROSPECT_REPOSITORY } from './application/prospect.repository.js';
 import { PostgresProspectRepository } from './infrastructure/postgres-prospect.repository.js';
@@ -17,6 +18,7 @@ const poolProvider = {
 };
 
 @Module({
+  imports: [AuthenticationModule],
   controllers: [ProspectController],
   providers: [
     poolProvider,

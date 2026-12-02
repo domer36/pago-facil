@@ -25,12 +25,18 @@ export class SaveQuoteService {
     private readonly quoteRepository: QuoteRepository,
   ) {}
 
-  async save(request: unknown): Promise<SavedQuote> {
+  async save(
+    request: unknown,
+    ownerId: string,
+    includeAllProspects: boolean,
+  ): Promise<SavedQuote> {
     const parsedRequest = parseSaveQuoteRequest(request);
     const savedQuote = await this.quoteRepository.save(
       parsedRequest.prospectId,
       parsedRequest.input,
       parsedRequest.result,
+      ownerId,
+      includeAllProspects,
     );
     if (!savedQuote) {
       throw new ProspectNotFoundError();

@@ -5,13 +5,16 @@ import {
   Header,
   Post,
   StreamableFile,
+  UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '../../authentication/auth.guard.js';
 import {
   QuoteDocumentService,
   QuoteDocumentValidationError,
 } from '../application/quote-document.service.js';
 
 @Controller('documents')
+@UseGuards(AuthGuard)
 export class DocumentsController {
   constructor(private readonly quoteDocumentService: QuoteDocumentService) {}
 

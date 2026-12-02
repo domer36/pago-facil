@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { AuthClient } from '../src/features/authentication/auth-client.js';
 import { DASHBOARD_REPOSITORY } from '../src/features/dashboard/application/dashboard.repository.js';
 import type { DashboardRepository } from '../src/features/dashboard/application/dashboard.repository.js';
 
@@ -41,6 +42,18 @@ describe('Dashboard metrics HTTP (e2e)', () => {
     })
       .overrideProvider(DASHBOARD_REPOSITORY)
       .useValue(repository)
+      .overrideProvider(AuthClient)
+      .useValue({
+        verify: async (cookieHeader?: string) =>
+          cookieHeader
+            ? {
+                id: '00000000-0000-4000-8000-000000000001',
+                fullName: 'Ana Asesora',
+                email: 'ana@example.com',
+                role: 'asesor',
+              }
+            : null,
+      })
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -50,6 +63,7 @@ describe('Dashboard metrics HTTP (e2e)', () => {
   it('returns three persisted financing totals for a selected interval', () =>
     request(app.getHttpServer())
       .get('/dashboard/metrics')
+      .set('Cookie', 'paga_facil_session=test-session')
       .query({ from: '2026-11-01', to: '2026-11-26' })
       .expect(200)
       .expect(({ body }) => {
@@ -68,8 +82,12 @@ describe('Dashboard metrics HTTP (e2e)', () => {
   it('rejects an invalid interval visibly', () =>
     request(app.getHttpServer())
       .get('/dashboard/metrics')
+      .set('Cookie', 'paga_facil_session=test-session')
       .query({ from: '2026-11-26', to: '2026-11-01' })
       .expect(400));
+
+  it('rejects dashboard requests without a session', () =>
+    request(app.getHttpServer()).get('/dashboard/metrics').expect(401));
 
   afterAll(async () => {
     await app.close();

@@ -17,15 +17,17 @@ en `specs/`, trabajo dividido en `specs/*/tasks/`.
 - `backend/quote-generator`: API NestJS para calcular y guardar cotizaciones.
   Su código está organizado por funcionalidad (`src/features/quotes/`) en
   dominio, aplicación, infraestructura y presentación.
+- `backend/auth`: API NestJS para registro, inicio/cierre de sesión y
+  validación de sesiones compartidas por los demás servicios backend.
 - `backend/customers`: API NestJS para administrar y buscar prospectos; sigue
   la misma separación por capas y funcionalidad.
 - `backend/pdf-generator`: API NestJS para generar documentos de cotización,
   organizada en la funcionalidad `documents`.
-- `database`: migraciones SQL de Flyway para PostgreSQL. Actualmente los
-  servicios `backend` y `customers` usan la instancia y el esquema compartidos;
-  `pdf-generator` no tiene conexión configurada a la base de datos.
+- `database`: migraciones SQL de Flyway para PostgreSQL. Los servicios
+  `backend`, `auth`, `customers` y `dashboard` usan la instancia y el esquema
+  compartidos; `pdf-generator` no tiene conexión configurada a la base de datos.
 - `compose.yaml`: orquesta PostgreSQL, la ejecución de migraciones Flyway, las
-  tres APIs y el frontend dentro de la red de Compose. Los servicios se
+  APIs y el frontend dentro de la red de Compose. Los servicios se
   comunican usando sus nombres de servicio; publica puertos al host solo cuando
   sea necesario para el desarrollo o acceso externo.
 

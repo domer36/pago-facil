@@ -50,6 +50,7 @@ services:
       DB_USER: ${POSTGRES_USER:-appuser}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-app_password}
       DATABASE_URL: postgresql://${POSTGRES_USER:-appuser}:${POSTGRES_PASSWORD:-app_password}@postgres:5432/${POSTGRES_DB:-appdb}
+      AUTH_SERVICE_URL: http://auth:3000
     expose:
       - "3000"
 
@@ -69,6 +70,7 @@ services:
       DB_USER: ${POSTGRES_USER:-appuser}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-app_password}
       DATABASE_URL: postgresql://${POSTGRES_USER:-appuser}:${POSTGRES_PASSWORD:-app_password}@postgres:5432/${POSTGRES_DB:-appdb}
+      AUTH_SERVICE_URL: http://auth:3000
     ports:
       - "3001:3001"
 
@@ -77,6 +79,7 @@ services:
       context: ./backend/pdf-generator
     environment:
       PORT: 3000
+      AUTH_SERVICE_URL: http://auth:3000
     expose:
       - "3000"
 
@@ -96,8 +99,24 @@ services:
       DB_USER: ${POSTGRES_USER:-appuser}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-app_password}
       DATABASE_URL: postgresql://${POSTGRES_USER:-appuser}:${POSTGRES_PASSWORD:-app_password}@postgres:5432/${POSTGRES_DB:-appdb}
+      AUTH_SERVICE_URL: http://auth:3000
     ports:
       - "3002:3000"
+
+  auth:
+    build:
+      context: ./backend/auth
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flyway:
+        condition: service_completed_successfully
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-appuser}:${POSTGRES_PASSWORD:-app_password}@postgres:5432/${POSTGRES_DB:-appdb}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+    expose:
+      - "3000"
 
   frontend:
     build:
@@ -107,6 +126,7 @@ services:
       - customers
       - pdf-generator
       - dashboard
+      - auth
     ports:
       - "4200:80"
 
