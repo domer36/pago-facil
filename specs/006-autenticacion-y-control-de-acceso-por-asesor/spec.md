@@ -48,9 +48,9 @@ Conservar Angular, NestJS, PostgreSQL, Flyway y Docker Compose. Las reglas de au
 ## Open questions
 - None
 
-## Proposed tasks
-- T001 - Preparar usuarios, roles y propiedad de datos: Definir el esquema de usuarios y relaciones, aprovisionar el administrador y migrar prospectos y cotizaciones existentes.
-- T002 - Implementar autenticación y autorización backend: Agregar registro, inicio/cierre de sesión y controles de acceso por rol y propietario en las API.
-- T003 - Integrar autenticación en la interfaz: Crear pantallas de inicio de sesión y registro, proteger las rutas y ofrecer cierre de sesión.
-- T004 - Segmentar prospectos, cotizaciones y dashboard: Aplicar los alcances de consulta y selección por propietario y rol.
-- T005 - Validar la integración de acceso: Probar registro, sesión, permisos, migración y aislamiento de métricas en el entorno integrado.
+## Tasks
+- [ ] [T001 - Preparar usuarios, roles y propiedad](tasks/T001-preparar-usuarios-roles-y-propiedad.md)
+- [ ] [T002 - Implementar autenticación y autorización backend](tasks/T002-implementar-autenticacion-y-autorizacion-backend.md)
+- [ ] [T003 - Integrar autenticación en la interfaz](tasks/T003-integrar-autenticacion-en-la-interfaz.md)
+- [ ] [T004 - Segmentar prospectos, cotizaciones y dashboard](tasks/T004-segmentar-prospectos-cotizaciones-y-dashboard.md)
+- [ ] [T005 - Validar integración de acceso](tasks/T005-validar-integracion-de-acceso.md)
