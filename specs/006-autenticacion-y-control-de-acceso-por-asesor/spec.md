@@ -1,5 +1,5 @@
 Name: 006 Autenticación y Control de Acceso por Asesor
-Status: Approved
+Status: In progress
 Date: 2026-12-01 18:50
 
 ## Description
