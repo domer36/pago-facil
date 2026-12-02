@@ -27,6 +27,9 @@ services:
       FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:-app_password}
       FLYWAY_CONNECT_RETRIES: 30
       FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_PLACEHOLDERS_ADMIN_NAME: ${ADMIN_NAME:?ADMIN_NAME is required}
+      FLYWAY_PLACEHOLDERS_ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      FLYWAY_PLACEHOLDERS_ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?ADMIN_PASSWORD_HASH is required}
     volumes:
       - ./database/migrations:/flyway/sql
     command: -connectRetries=30 migrate

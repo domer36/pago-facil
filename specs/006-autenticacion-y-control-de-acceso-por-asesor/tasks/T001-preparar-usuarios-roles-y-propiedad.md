@@ -2,7 +2,7 @@ Type: task
 ID: T001
 Name: Preparar usuarios, roles y propiedad
 Spec: 006-autenticacion-y-control-de-acceso-por-asesor
-Status: pending
+Status: Completed
 Date: 2026-12-01 18:55
 Branch: task/006-t001-preparar-usuarios-roles-y-propiedad
 Depends on: -
@@ -14,13 +14,13 @@ Esta tarea prepara la persistencia necesaria para usuarios, roles y propietarios
 El cambio conserva los datos existentes y evita almacenar credenciales del administrador en archivos versionados.
 
 ## To do
-- [ ] Revisar las tablas compartidas de usuarios, prospectos y cotizaciones y definir las columnas y relaciones necesarias.
-- [ ] Crear migraciones Flyway versionadas para roles, propietarios y compatibilidad con los registros existentes.
-- [ ] Aprovisionar el único administrador mediante configuración o semilla de despliegue sin credenciales versionadas.
-- [ ] Asignar al administrador todos los prospectos y cotizaciones históricos sin propietario preservando sus datos.
+- [x] Revisar las tablas compartidas de usuarios, prospectos y cotizaciones y definir las columnas y relaciones necesarias.
+- [x] Crear migraciones Flyway versionadas para roles, propietarios y compatibilidad con los registros existentes.
+- [x] Aprovisionar el único administrador mediante configuración o semilla de despliegue sin credenciales versionadas.
+- [x] Asignar al administrador todos los prospectos y cotizaciones históricos sin propietario preservando sus datos.
 
 ## Test (acceptance criteria)
-- [ ] Las migraciones crean o ajustan el esquema compartido sin perder datos ni requerir cambios SQL manuales.
-- [ ] Después de aplicar la migración, los prospectos y cotizaciones históricos sin propietario quedan asociados al administrador.
-- [ ] El despliegue puede aprovisionar el administrador mediante variables de entorno y no contiene sus credenciales en el repositorio.
+- [x] Las migraciones crean o ajustan el esquema compartido sin perder datos ni requerir cambios SQL manuales.
+- [x] Después de aplicar la migración, los prospectos y cotizaciones históricos sin propietario quedan asociados al administrador.
+- [x] El despliegue puede aprovisionar el administrador mediante variables de entorno y no contiene sus credenciales en el repositorio.
 
