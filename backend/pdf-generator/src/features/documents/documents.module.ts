@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthenticationModule } from '../authentication/authentication.module.js';
 import {
   QUOTE_PDF_GENERATOR,
   QuoteDocumentService,
@@ -7,6 +8,7 @@ import { QuotePdfGenerator } from './infrastructure/quote-pdf.generator.js';
 import { DocumentsController } from './presentation/documents.controller.js';
 
 @Module({
+  imports: [AuthenticationModule],
   controllers: [DocumentsController],
   providers: [
     QuoteDocumentService,

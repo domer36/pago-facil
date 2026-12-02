@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { App } from 'supertest/types.js';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
+import { AuthClient } from '../src/features/authentication/auth-client.js';
 
 describe('DocumentsController (e2e)', () => {
   let app: INestApplication<App>;
@@ -10,7 +11,20 @@ describe('DocumentsController (e2e)', () => {
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(AuthClient)
+      .useValue({
+        verify: async (cookieHeader?: string) =>
+          cookieHeader
+            ? {
+                id: '00000000-0000-4000-8000-000000000001',
+                fullName: 'Ana Asesora',
+                email: 'ana@example.com',
+                role: 'asesor',
+              }
+            : null,
+      })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
@@ -23,6 +37,7 @@ describe('DocumentsController (e2e)', () => {
   it('accepts a quote response and returns a PDF document', async () => {
     const response = await request(app.getHttpServer())
       .post('/documents/quote')
+      .set('Cookie', 'paga_facil_session=test-session')
       .send({
         type: 'credito-simple',
         annualRate: 0.35,
@@ -57,7 +72,15 @@ describe('DocumentsController (e2e)', () => {
   it('rejects invalid quote responses', async () => {
     await request(app.getHttpServer())
       .post('/documents/quote')
+      .set('Cookie', 'paga_facil_session=test-session')
       .send({ type: 'credito-simple' })
       .expect(400);
+  });
+
+  it('rejects document requests without a session', async () => {
+    await request(app.getHttpServer())
+      .post('/documents/quote')
+      .send({})
+      .expect(401);
   });
 });

@@ -31,7 +31,14 @@ describe('PostgresQuoteRepository', () => {
     const repository = new PostgresQuoteRepository(pool);
 
     try {
-      const savedQuote = await repository.save(prospectId, input, result);
+      const ownerId = '00000000-0000-4000-8000-000000000001';
+      const savedQuote = await repository.save(
+        prospectId,
+        input,
+        result,
+        ownerId,
+        false,
+      );
 
       expect(savedQuote).toEqual({
         id: '12b3f1ea-a931-4e8d-90b2-a0da99db254b',
@@ -42,10 +49,13 @@ describe('PostgresQuoteRepository', () => {
       });
       expect(query).toHaveBeenCalledWith(
         expect.stringContaining('INSERT INTO quotes'),
-        [prospectId, input, result],
+        [prospectId, input, result, ownerId, false],
       );
       expect(query.mock.calls[0]?.[0]).toContain(
         'WHERE id = $1 AND active = TRUE',
+      );
+      expect(query.mock.calls[0]?.[0]).toContain(
+        'INSERT INTO quotes (prospect_id, owner_id',
       );
       expect(query.mock.calls[0]?.[0]).toContain('FOR UPDATE');
     } finally {

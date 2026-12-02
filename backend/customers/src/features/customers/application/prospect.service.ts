@@ -29,13 +29,27 @@ export class ProspectService {
     private readonly prospectRepository: ProspectRepository,
   ) {}
 
-  findActive(search?: string): Promise<Prospect[]> {
-    return this.prospectRepository.findActive(search?.trim());
+  findActive(
+    search: string | undefined,
+    ownerId: string,
+    includeAllOwners: boolean,
+  ): Promise<Prospect[]> {
+    return this.prospectRepository.findActive(
+      search?.trim(),
+      ownerId,
+      includeAllOwners,
+    );
   }
 
-  async findActiveById(id: string): Promise<Prospect> {
+  async findActiveById(
+    id: string,
+    ownerId: string,
+    includeAllOwners: boolean,
+  ): Promise<Prospect> {
     const prospect = await this.prospectRepository.findActiveById(
       validateId(id),
+      ownerId,
+      includeAllOwners,
     );
     if (!prospect) {
       throw new ProspectNotFoundError();
@@ -43,18 +57,19 @@ export class ProspectService {
     return prospect;
   }
 
-  async create(input: unknown): Promise<Prospect> {
+  async create(input: unknown, ownerId: string): Promise<Prospect> {
     const prospect = parseCreateProspect(input);
     return this.withEmailConflictMapping(() =>
-      this.prospectRepository.create(prospect),
+      this.prospectRepository.create(prospect, ownerId),
     );
   }
 
-  async update(id: string, input: unknown): Promise<Prospect> {
+  async update(id: string, input: unknown, ownerId: string): Promise<Prospect> {
     const prospect = await this.withEmailConflictMapping(() =>
       this.prospectRepository.update(
         validateId(id),
         parseUpdateProspect(input),
+        ownerId,
       ),
     );
     if (!prospect) {
@@ -63,9 +78,10 @@ export class ProspectService {
     return prospect;
   }
 
-  async deactivate(id: string): Promise<void> {
+  async deactivate(id: string, ownerId: string): Promise<void> {
     const deactivated = await this.prospectRepository.deactivate(
       validateId(id),
+      ownerId,
     );
     if (!deactivated) {
       throw new ProspectNotFoundError();

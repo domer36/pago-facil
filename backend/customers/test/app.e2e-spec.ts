@@ -4,6 +4,8 @@ import { Pool } from 'pg';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { AuthClient } from '../src/features/authentication/auth-client.js';
+import type { AuthUser } from '../src/features/authentication/auth-user.js';
 import { PROSPECT_REPOSITORY } from './../src/features/customers/application/prospect.repository.js';
 import type { ProspectRepository } from './../src/features/customers/application/prospect.repository.js';
 import type {
@@ -15,9 +17,29 @@ import type {
 describe('Customers API (e2e)', () => {
   let app: INestApplication<App>;
   let repository: InMemoryProspectRepository;
+  const advisor: AuthUser = {
+    id: '00000000-0000-4000-8000-000000000001',
+    fullName: 'Ana Asesora',
+    email: 'ana@example.com',
+    role: 'asesor',
+  };
+  const administrator: AuthUser = {
+    id: '00000000-0000-4000-8000-000000000002',
+    fullName: 'Admin',
+    email: 'admin@example.com',
+    role: 'administrador',
+  };
 
   beforeEach(async () => {
     repository = new InMemoryProspectRepository();
+    const authClient = {
+      verify: async (cookieHeader?: string) => {
+        if (cookieHeader?.includes('administrator-session')) {
+          return administrator;
+        }
+        return cookieHeader?.includes('advisor-session') ? advisor : null;
+      },
+    };
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -25,6 +47,8 @@ describe('Customers API (e2e)', () => {
       .useValue({ query: vi.fn(), end: async () => undefined })
       .overrideProvider(PROSPECT_REPOSITORY)
       .useValue(repository)
+      .overrideProvider(AuthClient)
+      .useValue(authClient)
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -34,6 +58,7 @@ describe('Customers API (e2e)', () => {
   it('creates prospects and rejects missing required fields', async () => {
     await request(app.getHttpServer())
       .post('/customers')
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .send({ fullName: 'Ana Pérez', phone: '5551234567' })
       .expect(400)
       .expect(({ body }) =>
@@ -42,6 +67,7 @@ describe('Customers API (e2e)', () => {
 
     const response = await request(app.getHttpServer())
       .post('/customers')
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .send({
         fullName: ' Ana Pérez ',
         phone: ' 5551234567 ',
@@ -62,6 +88,7 @@ describe('Customers API (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/customers')
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .send({
         fullName: 'Otra persona',
         phone: '5551234568',
@@ -82,6 +109,7 @@ describe('Customers API (e2e)', () => {
 
     await request(app.getHttpServer())
       .get(`/customers/${created.id}`)
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .expect(200)
       .expect(({ body }) => expect(body.id).toBe(created.id));
 
@@ -91,6 +119,7 @@ describe('Customers API (e2e)', () => {
     });
     const search = await request(app.getHttpServer())
       .get('/customers')
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .query({ search: 'ana' })
       .expect(200);
     expect(search.body).toHaveLength(1);
@@ -98,12 +127,14 @@ describe('Customers API (e2e)', () => {
 
     const updated = await request(app.getHttpServer())
       .patch(`/customers/${created.id}`)
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .send({ phone: '5552222222' })
       .expect(200);
     expect(updated.body.phone).toBe('5552222222');
 
     await request(app.getHttpServer())
       .delete(`/customers/${created.id}`)
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .expect(200)
       .expect(({ body }) =>
         expect(body.message).toBe('El prospecto se dio de baja correctamente.'),
@@ -111,14 +142,62 @@ describe('Customers API (e2e)', () => {
 
     const remaining = await request(app.getHttpServer())
       .get('/customers')
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .query({ search: 'ana' })
       .expect(200);
     expect(remaining.body).toEqual([]);
     await request(app.getHttpServer())
       .get(`/customers/${created.id}`)
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .expect(404);
     expect(repository.records).toHaveLength(2);
     expect(repository.records[0].active).toBe(false);
+  });
+
+  it('requires a session and restricts advisors and administrator writes by owner', async () => {
+    await request(app.getHttpServer()).get('/customers').expect(401);
+    const administratorProspect = await createProspect(
+      'admin-owned@example.com',
+      { fullName: 'Prospecto del administrador' },
+      'administrator-session',
+    );
+    const advisorProspect = await createProspect('advisor-owned@example.com', {
+      fullName: 'Prospecto de la asesora',
+    });
+
+    const advisorResults = await request(app.getHttpServer())
+      .get('/customers')
+      .set('Cookie', 'paga_facil_session=advisor-session')
+      .expect(200);
+    expect(
+      advisorResults.body.map((prospect: Prospect) => prospect.id),
+    ).toEqual([advisorProspect.id]);
+
+    const adminResults = await request(app.getHttpServer())
+      .get('/customers')
+      .set('Cookie', 'paga_facil_session=administrator-session')
+      .expect(200);
+    expect(adminResults.body).toHaveLength(2);
+    expect(
+      (
+        await request(app.getHttpServer())
+          .get(`/customers/${advisorProspect.id}`)
+          .set('Cookie', 'paga_facil_session=administrator-session')
+          .expect(200)
+      ).body.id,
+    ).toBe(advisorProspect.id);
+
+    await request(app.getHttpServer())
+      .patch(`/customers/${administratorProspect.id}`)
+      .set('Cookie', 'paga_facil_session=advisor-session')
+      .send({ fullName: 'No autorizado' })
+      .expect(404);
+    await request(app.getHttpServer())
+      .delete(`/customers/${advisorProspect.id}`)
+      .set('Cookie', 'paga_facil_session=administrator-session')
+      .expect(404);
+    expect(administratorProspect.fullName).toBe('Prospecto del administrador');
+    expect(advisorProspect.active).toBe(true);
   });
 
   afterEach(async () => {
@@ -128,9 +207,11 @@ describe('Customers API (e2e)', () => {
   async function createProspect(
     email: string,
     overrides: Partial<CreateProspectInput> = {},
+    session = 'advisor-session',
   ): Promise<Prospect> {
     const response = await request(app.getHttpServer())
       .post('/customers')
+      .set('Cookie', `paga_facil_session=${session}`)
       .send({
         fullName: 'Ana Pérez',
         phone: '5551234567',
@@ -144,12 +225,18 @@ describe('Customers API (e2e)', () => {
 
 class InMemoryProspectRepository implements ProspectRepository {
   readonly records: Prospect[] = [];
+  readonly ownerIds = new Map<string, string>();
 
-  async findActive(search?: string): Promise<Prospect[]> {
+  async findActive(
+    search: string | undefined,
+    ownerId: string,
+    includeAllOwners: boolean,
+  ): Promise<Prospect[]> {
     const value = search?.toLowerCase();
     return this.records.filter(
       (prospect) =>
         prospect.active &&
+        (includeAllOwners || this.ownerIds.get(prospect.id) === ownerId) &&
         (!value ||
           [prospect.fullName, prospect.phone, prospect.email].some((field) =>
             field.toLowerCase().includes(value),
@@ -157,14 +244,22 @@ class InMemoryProspectRepository implements ProspectRepository {
     );
   }
 
-  async findActiveById(id: string): Promise<Prospect | null> {
+  async findActiveById(
+    id: string,
+    ownerId: string,
+    includeAllOwners: boolean,
+  ): Promise<Prospect | null> {
     return (
-      this.records.find((prospect) => prospect.id === id && prospect.active) ??
-      null
+      this.records.find(
+        (prospect) =>
+          prospect.id === id &&
+          prospect.active &&
+          (includeAllOwners || this.ownerIds.get(prospect.id) === ownerId),
+      ) ?? null
     );
   }
 
-  async create(input: CreateProspectInput): Promise<Prospect> {
+  async create(input: CreateProspectInput, ownerId: string): Promise<Prospect> {
     if (this.records.some((prospect) => prospect.email === input.email)) {
       throw Object.assign(new Error(), {
         code: '23505',
@@ -180,14 +275,16 @@ class InMemoryProspectRepository implements ProspectRepository {
       updatedAt: now,
     };
     this.records.push(prospect);
+    this.ownerIds.set(prospect.id, ownerId);
     return prospect;
   }
 
   async update(
     id: string,
     input: UpdateProspectInput,
+    ownerId: string,
   ): Promise<Prospect | null> {
-    const prospect = await this.findActiveById(id);
+    const prospect = await this.findActiveById(id, ownerId, false);
     if (!prospect) {
       return null;
     }
@@ -206,8 +303,8 @@ class InMemoryProspectRepository implements ProspectRepository {
     return prospect;
   }
 
-  async deactivate(id: string): Promise<boolean> {
-    const prospect = await this.findActiveById(id);
+  async deactivate(id: string, ownerId: string): Promise<boolean> {
+    const prospect = await this.findActiveById(id, ownerId, false);
     if (!prospect) {
       return false;
     }

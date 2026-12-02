@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { AuthClient } from '../src/features/authentication/auth-client.js';
 import type { QuoteRepository } from '../src/features/quotes/application/quote.repository.js';
 import { QUOTE_REPOSITORY } from '../src/features/quotes/application/quote.repository.js';
 
@@ -30,6 +31,18 @@ describe('AppController (e2e)', () => {
     })
       .overrideProvider(QUOTE_REPOSITORY)
       .useValue(repository)
+      .overrideProvider(AuthClient)
+      .useValue({
+        verify: async (cookieHeader?: string) =>
+          cookieHeader?.includes('advisor-session')
+            ? {
+                id: '00000000-0000-4000-8000-000000000001',
+                fullName: 'Ana Asesora',
+                email: 'ana@example.com',
+                role: 'asesor',
+              }
+            : null,
+      })
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -46,6 +59,7 @@ describe('AppController (e2e)', () => {
   it('calculates a quote without persisting it', async () => {
     await request(app.getHttpServer())
       .post('/quotes')
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .send({
         type: 'msi',
         totalValue: 100_000,
@@ -92,6 +106,7 @@ describe('AppController (e2e)', () => {
     expect(saveRequests).toBe(0);
     await request(app.getHttpServer())
       .post('/quotes/saved')
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .send({ prospectId, input, result })
       .expect(201)
       .expect(({ body }) => {
@@ -107,9 +122,10 @@ describe('AppController (e2e)', () => {
     expect(saveRequests).toBe(1);
   });
 
-  it('rejects invalid quote requests', () => {
-    return request(app.getHttpServer())
+  it('rejects invalid quote requests', async () => {
+    await request(app.getHttpServer())
       .post('/quotes')
+      .set('Cookie', 'paga_facil_session=advisor-session')
       .send({
         type: 'msi',
         totalValue: 49_999,
@@ -122,6 +138,10 @@ describe('AppController (e2e)', () => {
           'El monto financiado debe ser de al menos $50,000 MXN.',
         );
       });
+  });
+
+  it('rejects quote API requests without a valid session', async () => {
+    await request(app.getHttpServer()).post('/quotes').send({}).expect(401);
   });
 
   afterEach(async () => {

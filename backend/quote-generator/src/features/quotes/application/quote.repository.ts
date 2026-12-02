@@ -8,5 +8,7 @@ export interface QuoteRepository {
     prospectId: string,
     input: Record<string, unknown>,
     result: QuoteResponse,
+    ownerId: string,
+    includeAllProspects: boolean,
   ): Promise<SavedQuote | null>;
 }

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { Pool } from 'pg';
+import { AuthenticationModule } from '../authentication/authentication.module.js';
 import { QUOTE_REPOSITORY } from './application/quote.repository.js';
 import { QuoteService } from './application/quote.service.js';
 import { SaveQuoteService } from './application/save-quote.service.js';
@@ -18,6 +19,7 @@ const poolProvider = {
 };
 
 @Module({
+  imports: [AuthenticationModule],
   controllers: [QuoteController],
   providers: [
     poolProvider,
