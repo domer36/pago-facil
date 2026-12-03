@@ -1,1 +1,8 @@
+@if (auth.user()) {
+  <header class="session-bar">
+    <a routerLink="/dashboard" class="session-brand">Pago Fácil</a>
+    <span>{{ auth.user()?.name }}</span>
+    <button type="button" (click)="logout()">Cerrar sesión</button>
+  </header>
+}
 <router-outlet />
