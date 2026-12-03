@@ -1,8 +1,26 @@
 @if (auth.user()) {
-  <header class="session-bar">
-    <a routerLink="/dashboard" class="session-brand">Pago Fácil</a>
-    <span>{{ auth.user()?.name }}</span>
-    <button type="button" (click)="logout()">Cerrar sesión</button>
+  <header class="session-bar" aria-label="Navegación principal">
+    <div class="session-bar-inner">
+      <a
+        routerLink="/"
+        class="session-brand"
+        [class.session-brand-quote]="isQuotePage"
+        aria-label="Pago Fácil, inicio"
+      >
+        <span class="brand-symbol" aria-hidden="true">P</span>
+        <span>Pago Fácil</span>
+      </a>
+      @if (isQuotePage) {
+        <div class="session-product">
+          <span>Cotizador financiero</span>
+          <a routerLink="/dashboard">Ver dashboard</a>
+        </div>
+      }
+      <div class="session-actions">
+        <span class="session-user">{{ auth.user()?.name }}</span>
+        <button type="button" (click)="logout()">Cerrar sesión</button>
+      </div>
+    </div>
   </header>
 }
 <router-outlet />

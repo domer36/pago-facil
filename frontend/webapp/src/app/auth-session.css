@@ -1,24 +1,79 @@
 .session-bar {
-  position: fixed;
-  z-index: 1000;
-  top: 12px;
-  right: 12px;
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  border-bottom: 1px solid #dfe9e5;
+  background: rgb(255 255 255 / 94%);
+}
+
+.session-bar-inner {
   display: flex;
   align-items: center;
+  width: min(1200px, calc(100% - 2rem));
+  min-height: 64px;
+  justify-content: space-between;
+  margin: 0 auto;
   gap: 12px;
-  min-height: 44px;
-  padding: 6px 8px 6px 14px;
-  border: 1px solid #dce7e2;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 8px 24px rgba(32, 59, 53, 0.12);
   font-size: 14px;
 }
 
 .session-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: #176b55;
+  font-size: 20px;
   font-weight: 800;
   text-decoration: none;
+}
+
+.session-brand-quote {
+  padding-right: 1.5rem;
+  border-right: 1px solid #dfe9e5;
+}
+
+.session-brand .brand-symbol {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: #087764;
+  color: white;
+  font-size: 15px;
+  transform: rotate(-7deg);
+}
+
+.session-product {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 1.25rem;
+  color: #73827d;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.session-product a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.session-product a:hover {
+  color: #176b55;
+  text-decoration: underline;
+}
+
+.session-actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 12px;
+}
+
+.session-user {
+  color: #203b35;
+  font-weight: 700;
 }
 
 .session-bar button {
@@ -31,4 +86,35 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .session-bar-inner {
+    min-height: 56px;
+  }
+
+  .session-brand {
+    font-size: 17px;
+  }
+
+  .session-user {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .session-brand-quote {
+    padding-right: 0.6rem;
+  }
+
+  .session-product {
+    gap: 0.2rem;
+    margin-left: 0.6rem;
+    font-size: 0.68rem;
+  }
+
+  .session-product ~ .session-actions .session-user {
+    display: none;
+  }
 }

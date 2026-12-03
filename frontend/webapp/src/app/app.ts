@@ -11,6 +11,10 @@ export class App {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  get isQuotePage(): boolean {
+    return this.router.url.split('?')[0] === '/cotizador';
+  }
+
   constructor() {
     void this.auth.restoreSession();
   }

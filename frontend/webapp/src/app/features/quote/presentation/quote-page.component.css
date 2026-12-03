@@ -4,62 +4,6 @@
   background: linear-gradient(180deg, #f5faf8 0%, #f7faf9 100%);
 }
 
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  border-bottom: 1px solid #dfe9e5;
-  background: rgb(255 255 255 / 92%);
-  backdrop-filter: blur(10px);
-}
-
-.topbar-inner {
-  display: flex;
-  align-items: center;
-  width: min(1200px, calc(100% - 2rem));
-  min-height: 4rem;
-  margin: 0 auto;
-  padding: 0.5rem 0;
-}
-
-.brand-block {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding-right: 1.5rem;
-  border-right: 1px solid #dfe9e5;
-}
-
-.brand-mark,
-.product-block {
-  color: #143b36;
-  font-weight: 800;
-}
-
-.brand-symbol {
-  display: grid;
-  width: 1.8rem;
-  height: 1.8rem;
-  place-items: center;
-  border-radius: 0.55rem;
-  background: #087764;
-  color: #fff;
-  font-size: 0.95rem;
-  font-weight: 800;
-  transform: rotate(-7deg);
-}
-
-.brand-mark {
-  font-size: 1.25rem;
-  letter-spacing: -0.03em;
-}
-
-.product-block {
-  margin-left: 1.25rem;
-  color: #73827d;
-  font-size: 0.82rem;
-}
-
 .page-shell {
   width: min(1200px, calc(100% - 2rem));
   margin: 0 auto;
@@ -815,19 +759,6 @@ tbody th {
 }
 
 @media (max-width: 480px) {
-  .topbar-inner {
-    min-height: 3.5rem;
-  }
-
-  .brand-block {
-    padding-right: 0.8rem;
-  }
-
-  .product-block {
-    margin-left: 0.8rem;
-    font-size: 0.72rem;
-  }
-
   .page-shell {
     padding-top: 1.5rem;
   }

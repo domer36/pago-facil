@@ -37,6 +37,28 @@ describe('AuthService', () => {
     expect(auth.user()).toBeNull();
   });
 
+  it('sends the registration name using the backend field', async () => {
+    const registration = auth.register({
+      name: 'Ana Pérez',
+      email: 'ana@example.com',
+      password: 'password-segura',
+    });
+
+    const request = http.expectOne('/auth/register');
+    expect(request.request.body).toEqual({
+      fullName: 'Ana Pérez',
+      email: 'ana@example.com',
+      password: 'password-segura',
+    });
+    request.flush({
+      id: 'u-1',
+      fullName: 'Ana Pérez',
+      email: 'ana@example.com',
+      role: 'asesor',
+    });
+    await registration;
+  });
+
   it('returns Spanish backend messages for authentication errors', () => {
     const error = new HttpErrorResponse({
       status: 401,
