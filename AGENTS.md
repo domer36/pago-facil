@@ -35,6 +35,25 @@ Mantén la lógica financiera y la validación autoritativa en el backend. El
 frontend recopila datos, invoca el gateway HTTP y presenta la respuesta y los
 errores recibidos; no dupliques allí los cálculos financieros.
 
+## Frontend Angular
+
+- Los componentes de `frontend/webapp` son standalone y las pruebas unitarias usan
+  Angular/Vitest con `TestBed`, `fixture` y `vitest`.
+- Para pruebas de navegación, configura las rutas con `provideRouter(...)` y usa
+  `Router.navigateByUrl(...)` antes de llamar a `fixture.detectChanges()`.
+- Para componentes que dependen de `AuthService`, sustituye el servicio real con
+  un mock que exponga `user` como `signal<AuthUser | null>` y funciones
+  `restoreSession` y `logout` como mocks de Vitest; conserva los tipos del dominio
+  de autenticación.
+- La barra de sesión debe aparecer una sola vez en las rutas protegidas con
+  `session-bar`, debe identificar al usuario y ofrecer "Cerrar sesión". El
+  cotizador mantiene el enlace de navegación al dashboard; el dashboard no debe
+  mostrar el producto del cotizador ni repetir la barra de sesión.
+- Las pruebas HTTP del frontend deben usar `provideHttpClient`,
+  `provideHttpClientTesting` y `HttpTestingController`; verifica solicitudes
+  pendientes y el resultado esperado en español. En las pruebas que alteren
+  globals o spies, restáuralos después de cada caso.
+
 ## Microservicios y Docker Compose
 
 - Los servicios de backend nuevos deben ser aplicaciones NestJS independientes,
