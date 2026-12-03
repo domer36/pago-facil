@@ -2,7 +2,7 @@ Type: task
 ID: T005
 Name: Validar integración de acceso
 Spec: 006-autenticacion-y-control-de-acceso-por-asesor
-Status: pending
+Status: Completed
 Date: 2026-12-01 18:55
 Branch: task/006-t005-validar-integracion-de-acceso
 Depends on: T003, T004
@@ -14,16 +14,16 @@ Esta tarea verifica el sistema completo desde el entorno integrado, combinando r
 Las pruebas deben reproducir casos positivos y negativos para asesores y administrador.
 
 ## To do
-- [ ] Agregar o ajustar pruebas unitarias y e2e necesarias en los servicios backend y Angular.
-- [ ] Ejecutar las validaciones de migración y arranque integrado con Docker Compose.
-- [ ] Verificar manual y automáticamente los recorridos de registro, inicio/cierre de sesión y navegación protegida.
-- [ ] Probar aislamiento de prospectos, cotizaciones y métricas para asesor y administrador.
-- [ ] Ejecutar las suites de componentes afectados y documentar cualquier incidencia observable.
+- [x] Agregar o ajustar pruebas unitarias y e2e necesarias en los servicios backend y Angular.
+- [x] Ejecutar las validaciones de migración y arranque integrado con Docker Compose.
+- [x] Verificar manual y automáticamente los recorridos de registro, inicio/cierre de sesión y navegación protegida.
+- [x] Probar aislamiento de prospectos, cotizaciones y métricas para asesor y administrador.
+- [x] Ejecutar las suites de componentes afectados y documentar cualquier incidencia observable.
 
 ## Test (acceptance criteria)
-- [ ] Las pruebas cubren registro válido e inválido, correo duplicado, contraseña corta y prohibición de elevar a administrador.
-- [ ] Las pruebas cubren sesión de asesor y administrador, expiración al cerrar navegador, cierre explícito y rechazo de APIs no autenticadas.
-- [ ] Los casos negativos demuestran que un asesor no puede consultar ni seleccionar datos ajenos ni invocar operaciones protegidas.
-- [ ] Después de aplicar la migración, todos los registros históricos conservan datos y quedan asociados al administrador.
-- [ ] El entorno integrado inicia con Docker Compose y las suites relevantes pasan para backend, frontend y dashboard.
+- [x] Las pruebas cubren registro válido e inválido, correo duplicado, contraseña corta y prohibición de elevar a administrador.
+- [x] Las pruebas cubren sesión de asesor y administrador, expiración al cerrar navegador, cierre explícito y rechazo de APIs no autenticadas.
+- [x] Los casos negativos demuestran que un asesor no puede consultar ni seleccionar datos ajenos ni invocar operaciones protegidas.
+- [x] Después de aplicar la migración, todos los registros históricos conservan datos y quedan asociados al administrador.
+- [x] El entorno integrado inicia con Docker Compose y las suites relevantes pasan para backend, frontend y dashboard.
 

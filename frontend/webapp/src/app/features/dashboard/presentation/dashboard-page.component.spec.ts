@@ -34,6 +34,9 @@ describe('DashboardPageComponent', () => {
     ) as HTMLAnchorElement;
     expect(createQuoteLink.textContent?.trim()).toBe('Crear cotización');
     expect(createQuoteLink.getAttribute('href')).toBe('/cotizador');
+    expect(createQuoteLink.parentElement?.classList.contains('date-filter')).toBe(true);
+    expect(createQuoteLink.previousElementSibling?.tagName).toBe('BUTTON');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.topbar')).toBeNull();
 
     const request = httpTesting.expectOne(
       (req) =>

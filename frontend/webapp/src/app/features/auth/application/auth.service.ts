@@ -29,7 +29,13 @@ export class AuthService {
     email: string;
     password: string;
   }): Promise<void> {
-    await firstValueFrom(this.http.post<AuthUser>('/auth/register', input));
+    await firstValueFrom(
+      this.http.post<AuthUser>('/auth/register', {
+        fullName: input.name,
+        email: input.email,
+        password: input.password,
+      }),
+    );
   }
 
   async login(input: { email: string; password: string }): Promise<AuthUser> {
