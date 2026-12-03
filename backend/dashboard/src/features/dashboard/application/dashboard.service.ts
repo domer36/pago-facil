@@ -13,7 +13,12 @@ export class DashboardService {
     private readonly repository: DashboardRepository,
   ) {}
 
-  async findMetrics(from?: string, to?: string) {
+  async findMetrics(
+    from: string | undefined,
+    to: string | undefined,
+    ownerId: string,
+    includeAllOwners: boolean,
+  ) {
     let fromDate = from;
     let toDate = to;
 
@@ -39,6 +44,8 @@ export class DashboardService {
     return this.repository.findMetrics(
       intervalFromUtc,
       intervalToUtcExclusive,
+      ownerId,
+      includeAllOwners,
     );
   }
 }

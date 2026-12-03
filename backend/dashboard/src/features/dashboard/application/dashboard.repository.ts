@@ -6,5 +6,7 @@ export interface DashboardRepository {
   findMetrics(
     intervalFromUtc: string,
     intervalToUtcExclusive: string,
+    ownerId: string,
+    includeAllOwners: boolean,
   ): Promise<DashboardMetrics>;
 }

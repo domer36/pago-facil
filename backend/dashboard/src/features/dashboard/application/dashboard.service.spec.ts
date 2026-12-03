@@ -32,9 +32,11 @@ describe('Dashboard date handling', () => {
     let receivedFrom = '';
     let receivedTo = '';
     const repository: DashboardRepository = {
-      findMetrics: async (from, to) => {
+      findMetrics: async (from, to, ownerId, includeAllOwners) => {
         receivedFrom = from;
         receivedTo = to;
+        expect(ownerId).toBe('00000000-0000-4000-8000-000000000001');
+        expect(includeAllOwners).toBe(false);
         return {
           interval: { from, to },
           total: { count: 0, totalValue: 0, financedAmount: 0 },
@@ -49,7 +51,12 @@ describe('Dashboard date handling', () => {
       },
     };
 
-    await new DashboardService(repository).findMetrics('2026-11-01', '2026-11-26');
+    await new DashboardService(repository).findMetrics(
+      '2026-11-01',
+      '2026-11-26',
+      '00000000-0000-4000-8000-000000000001',
+      false,
+    );
 
     expect(receivedFrom).toBe('2026-11-01T06:00:00.000Z');
     expect(receivedTo).toBe('2026-11-27T06:00:00.000Z');
@@ -63,7 +70,12 @@ describe('Dashboard date handling', () => {
     };
 
     await expect(
-      new DashboardService(repository).findMetrics('2026-11-26', '2026-11-01'),
+      new DashboardService(repository).findMetrics(
+        '2026-11-26',
+        '2026-11-01',
+        '00000000-0000-4000-8000-000000000001',
+        false,
+      ),
     ).rejects.toBeInstanceOf(DashboardDateValidationError);
   });
 });

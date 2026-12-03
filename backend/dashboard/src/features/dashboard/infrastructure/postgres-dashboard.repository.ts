@@ -41,6 +41,8 @@ export class PostgresDashboardRepository
   async findMetrics(
     intervalFromUtc: string,
     intervalToUtcExclusive: string,
+    ownerId: string,
+    includeAllOwners: boolean,
   ): Promise<DashboardMetrics> {
     const from = new Date(intervalFromUtc);
     const to = new Date(intervalToUtcExclusive);
@@ -59,8 +61,9 @@ export class PostgresDashboardRepository
             AND p.deleted_at IS NULL
            WHERE q.created_at >= $1
               AND q.created_at < $2
+              AND ($3::boolean OR q.owner_id = $4)
               AND q.result_payload->>'type' IN ('credito-simple', 'arrendamiento', 'msi')`,
-          [from, to],
+          [from, to, includeAllOwners, ownerId],
         ),
         this.pool.query<TypeAggregateRow>(
           `SELECT
@@ -75,9 +78,10 @@ export class PostgresDashboardRepository
             AND p.deleted_at IS NULL
            WHERE q.created_at >= $1
              AND q.created_at < $2
+             AND ($3::boolean OR q.owner_id = $4)
               AND q.result_payload->>'type' IN ('credito-simple', 'arrendamiento', 'msi')
            GROUP BY q.result_payload->>'type'`,
-          [from, to],
+          [from, to, includeAllOwners, ownerId],
         ),
         this.pool.query<FrequentRow>(
           `SELECT
@@ -90,9 +94,11 @@ export class PostgresDashboardRepository
             AND p.active = TRUE
             AND p.deleted_at IS NULL
            WHERE q.created_at >= NOW() - INTERVAL '30 days'
+             AND ($2::boolean OR q.owner_id = $1)
            GROUP BY p.id, p.full_name
            ORDER BY count DESC, p.full_name ASC
            LIMIT 5`,
+          [ownerId, includeAllOwners],
         ),
         this.pool.query<RecentRow>(
           `SELECT
@@ -107,8 +113,10 @@ export class PostgresDashboardRepository
              ON p.id = q.prospect_id
             AND p.active = TRUE
             AND p.deleted_at IS NULL
+            WHERE $2::boolean OR q.owner_id = $1
            ORDER BY q.created_at DESC
            LIMIT 10`,
+          [ownerId, includeAllOwners],
         ),
       ]);
 

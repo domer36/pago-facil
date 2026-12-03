@@ -7,6 +7,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '../../authentication/auth.guard.js';
+import { CurrentUser } from '../../authentication/current-user.decorator.js';
+import type { AuthUser } from '../../authentication/auth-user.js';
 import type { DashboardMetrics } from '../domain/dashboard.js';
 import {
   DashboardDateValidationError,
@@ -22,9 +24,20 @@ export class DashboardController {
   async metrics(
     @Query('from') from?: string,
     @Query('to') to?: string,
+    @CurrentUser() user?: AuthUser,
   ): Promise<DashboardMetrics> {
     try {
-      return await this.service.findMetrics(from, to);
+      if (!user) {
+        throw new InternalServerErrorException(
+          'No fue posible identificar al usuario de la sesión.',
+        );
+      }
+      return await this.service.findMetrics(
+        from,
+        to,
+        user.id,
+        user.role === 'administrador',
+      );
     } catch (error) {
       if (error instanceof DashboardDateValidationError) {
         throw new BadRequestException(error.message);

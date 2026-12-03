@@ -2,7 +2,7 @@ Type: task
 ID: T004
 Name: Segmentar prospectos, cotizaciones y dashboard
 Spec: 006-autenticacion-y-control-de-acceso-por-asesor
-Status: pending
+Status: Completed
 Date: 2026-12-01 18:55
 Branch: task/006-t004-segmentar-prospectos-cotizaciones-y-dashboard
 Depends on: T001, T002
@@ -14,14 +14,14 @@ Esta tarea aplica el alcance de datos a los listados y operaciones de prospectos
 Las cotizaciones nuevas conservan al usuario autenticado que las guarda, aunque el actor sea el administrador.
 
 ## To do
-- [ ] Asignar cada prospecto nuevo al usuario autenticado y filtrar sus consultas y selecciones según asesor o administrador.
-- [ ] Asignar cada cotización guardada al usuario autenticado y filtrar consultas según asesor o administrador.
-- [ ] Asegurar que el administrador conserve acceso global de consulta sin habilitar modificación o baja de registros ajenos.
-- [ ] Aplicar filtros de propietario y rol a métricas, prospectos frecuentes y solicitudes recientes del dashboard.
+- [x] Asignar cada prospecto nuevo al usuario autenticado y filtrar sus consultas y selecciones según asesor o administrador.
+- [x] Asignar cada cotización guardada al usuario autenticado y filtrar consultas según asesor o administrador.
+- [x] Asegurar que el administrador conserve acceso global de consulta sin habilitar modificación o baja de registros ajenos.
+- [x] Aplicar filtros de propietario y rol a métricas, prospectos frecuentes y solicitudes recientes del dashboard.
 
 ## Test (acceptance criteria)
-- [ ] Un asesor solo puede consultar y seleccionar sus propios prospectos y cotizaciones, incluso mediante llamadas directas a las APIs.
-- [ ] El administrador puede consultar y seleccionar prospectos y cotizaciones de cualquier usuario, pero no modifica ni da de baja datos ajenos.
-- [ ] Cada cotización guardada queda asociada al usuario autenticado que realizó el guardado.
-- [ ] Las métricas y listados del dashboard muestran únicamente datos propios para asesores y datos globales para el administrador.
+- [x] Un asesor solo puede consultar y seleccionar sus propios prospectos y cotizaciones, incluso mediante llamadas directas a las APIs.
+- [x] El administrador puede consultar y seleccionar prospectos y cotizaciones de cualquier usuario, pero no modifica ni da de baja datos ajenos.
+- [x] Cada cotización guardada queda asociada al usuario autenticado que realizó el guardado.
+- [x] Las métricas y listados del dashboard muestran únicamente datos propios para asesores y datos globales para el administrador.
 
