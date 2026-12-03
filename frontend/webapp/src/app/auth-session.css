@@ -22,8 +22,14 @@
   align-items: center;
   gap: 8px;
   color: #176b55;
+  font-size: 20px;
   font-weight: 800;
   text-decoration: none;
+}
+
+.session-brand-quote {
+  padding-right: 1.5rem;
+  border-right: 1px solid #dfe9e5;
 }
 
 .session-brand .brand-symbol {
@@ -38,9 +44,30 @@
   transform: rotate(-7deg);
 }
 
+.session-product {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 1.25rem;
+  color: #73827d;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.session-product a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.session-product a:hover {
+  color: #176b55;
+  text-decoration: underline;
+}
+
 .session-actions {
   display: flex;
   align-items: center;
+  margin-left: auto;
   gap: 12px;
 }
 
@@ -66,10 +93,28 @@
     min-height: 56px;
   }
 
+  .session-brand {
+    font-size: 17px;
+  }
+
   .session-user {
     max-width: 9rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .session-brand-quote {
+    padding-right: 0.6rem;
+  }
+
+  .session-product {
+    gap: 0.2rem;
+    margin-left: 0.6rem;
+    font-size: 0.68rem;
+  }
+
+  .session-product ~ .session-actions .session-user {
+    display: none;
   }
 }
