@@ -1,9 +1,25 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { AuthService } from './features/auth/application/auth.service';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink],
   selector: 'app-root',
   templateUrl: './app.html',
 })
-export class App {}
+export class App {
+  readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  constructor() {
+    void this.auth.restoreSession();
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await this.auth.logout();
+    } finally {
+      await this.router.navigateByUrl('/login');
+    }
+  }
+}
