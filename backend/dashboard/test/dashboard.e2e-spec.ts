@@ -9,11 +9,16 @@ import type { DashboardRepository } from '../src/features/dashboard/application/
 
 describe('Dashboard metrics HTTP (e2e)', () => {
   let app: INestApplication<App>;
+  let receivedOwnerId = '';
+  let receivedIncludeAllOwners = false;
 
   beforeAll(async () => {
     process.env.DATABASE_URL ??= 'postgresql://test:test@localhost:5432/test';
     const repository: DashboardRepository = {
-      findMetrics: async (from, to) => ({
+      findMetrics: async (from, to, ownerId, includeAllOwners) => {
+        receivedOwnerId = ownerId;
+        receivedIncludeAllOwners = includeAllOwners;
+        return {
         interval: { from, to },
         total: { count: 3, totalValue: 350000, financedAmount: 300000 },
         byType: {
@@ -34,7 +39,8 @@ describe('Dashboard metrics HTTP (e2e)', () => {
             totalValue: 150000,
           },
         ],
-      }),
+        };
+      },
     };
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -45,8 +51,15 @@ describe('Dashboard metrics HTTP (e2e)', () => {
       .overrideProvider(AuthClient)
       .useValue({
         verify: async (cookieHeader?: string) =>
-          cookieHeader
+          cookieHeader?.includes('administrador-session')
             ? {
+                id: '00000000-0000-4000-8000-000000000002',
+                fullName: 'Administrador',
+                email: 'admin@example.com',
+                role: 'administrador',
+              }
+            : cookieHeader
+              ? {
                 id: '00000000-0000-4000-8000-000000000001',
                 fullName: 'Ana Asesora',
                 email: 'ana@example.com',
@@ -67,6 +80,10 @@ describe('Dashboard metrics HTTP (e2e)', () => {
       .query({ from: '2026-11-01', to: '2026-11-26' })
       .expect(200)
       .expect(({ body }) => {
+        expect(receivedOwnerId).toBe(
+          '00000000-0000-4000-8000-000000000001',
+        );
+        expect(receivedIncludeAllOwners).toBe(false);
         expect(body.total).toEqual({
           count: 3,
           totalValue: 350000,
@@ -77,6 +94,19 @@ describe('Dashboard metrics HTTP (e2e)', () => {
           arrendamiento: { count: 1, totalValue: 100000, financedAmount: 80000 },
           msi: { count: 1, totalValue: 100000, financedAmount: 90000 },
         });
+      }));
+
+  it('consulta datos globales para el administrador', () =>
+    request(app.getHttpServer())
+      .get('/dashboard/metrics')
+      .set('Cookie', 'paga_facil_session=administrador-session')
+      .query({ from: '2026-11-01', to: '2026-11-26' })
+      .expect(200)
+      .expect(() => {
+        expect(receivedOwnerId).toBe(
+          '00000000-0000-4000-8000-000000000002',
+        );
+        expect(receivedIncludeAllOwners).toBe(true);
       }));
 
   it('rejects an invalid interval visibly', () =>

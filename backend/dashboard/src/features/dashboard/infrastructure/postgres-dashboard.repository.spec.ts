@@ -58,6 +58,8 @@ describe('PostgresDashboardRepository', () => {
       const result = await repository.findMetrics(
         '2026-11-01T06:00:00.000Z',
         '2026-11-27T06:00:00.000Z',
+        '00000000-0000-4000-8000-000000000001',
+        false,
       );
       expect(result.total).toEqual({
         count: 4,
@@ -87,6 +89,18 @@ describe('PostgresDashboardRepository', () => {
       );
       expect(String(query.mock.calls[3]?.[0])).toContain(
         'LIMIT 10',
+      );
+      expect(String(query.mock.calls[0]?.[0])).toContain(
+        'q.owner_id',
+      );
+      expect(String(query.mock.calls[1]?.[0])).toContain(
+        'q.owner_id',
+      );
+      expect(String(query.mock.calls[2]?.[0])).toContain(
+        'q.owner_id',
+      );
+      expect(String(query.mock.calls[3]?.[0])).toContain(
+        'q.owner_id',
       );
     } finally {
       await repository.onModuleDestroy();
